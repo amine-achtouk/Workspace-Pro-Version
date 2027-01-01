@@ -62,3 +62,27 @@ describe('Auth - Login', () =>{
     })
 
 })
+
+
+describe('Auth - Invalid tokens', () => {
+    it('should return 401 for bad access token', async () => {
+        const res = await request(app)
+            .get('/api/workspaces')
+            .set('Authorization', 'Bearer bad')
+        expect(res.status).toBe(401)
+    })
+
+    it('should return 401 for bad refresh token', async () => {
+        const res = await request(app)
+            .post('/api/users/refresh')
+            .set('Cookie', 'refreshToken=bad')
+        expect(res.status).toBe(401)
+    })
+})
+
+describe('Auth - Empty body', () => {
+    it.each(['register', 'login'])('should return 400 for %s without body', async (route) => {
+        const res = await request(app).post(`/api/users/${route}`)
+        expect(res.status).toBe(400)
+    })
+})

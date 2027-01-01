@@ -7,8 +7,12 @@ const {generateAccessToken, generateRefreshToken, verifyRefreshToken} = require(
 const refreshAccessToken = async (refreshToken) => {
     if(!refreshToken) throw new AppError('No refresh token', 401)
 
-    const decoded = verifyRefreshToken(refreshToken)
-    if(!decoded) throw new AppError('Invalid or expired refresh token', 401)
+    let decoded
+    try {
+        decoded = verifyRefreshToken(refreshToken)
+    } catch (err) {
+        throw new AppError('Invalid or expired refresh token', 401)
+    }
 
     const user = await userRepository.findById(decoded.id)
     if(!user) throw new AppError('User not found', 401)

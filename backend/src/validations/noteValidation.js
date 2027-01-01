@@ -14,6 +14,7 @@ const createNoteSchema = Joi.object({
 const updateNoteSchema = Joi.object({
     title: Joi.string().trim().min(3).max(100),
     content: Joi.string().trim().max(5000),
+    isPinned: Joi.boolean(),
 }).min(1).messages({
     'object.min': 'At least one field must be provided for update'
 });

@@ -138,3 +138,24 @@ describe('Note - Delete', () =>{
         expect(res.status).toBe(401)
     })
 })
+
+describe('Note - Pin', () => {
+    let noteId
+
+    beforeAll(async () => {
+        const note = await request(app)
+            .post(`/api/notes/${workspaceId}`)
+            .set('Authorization', `Bearer ${accessToken}`)
+            .send({ title: 'Note To Pin', content: 'Content' })
+        noteId = note.body.data.note._id
+    })
+
+    it.each([true, false])('should set isPinned to %s', async (isPinned) => {
+        const res = await request(app)
+            .patch(`/api/notes/${workspaceId}/notes/${noteId}`)
+            .set('Authorization', `Bearer ${accessToken}`)
+            .send({ isPinned })
+        expect(res.status).toBe(200)
+        expect(res.body.data.note.isPinned).toBe(isPinned)
+    })
+})

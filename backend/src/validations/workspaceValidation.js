@@ -8,4 +8,8 @@ const workspaceSchema = Joi.object({
     }),
 });
 
-module.exports = { workspaceSchema };
+const addMemberSchema = Joi.object({
+    email: Joi.string().trim().email().lowercase().required()
+});
+
+module.exports = { workspaceSchema, addMemberSchema };

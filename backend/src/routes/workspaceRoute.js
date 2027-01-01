@@ -4,7 +4,7 @@ const { createWorkspace, getWorkspaces, updateWorkspace, deleteWorkspace, addMem
 const userMiddleware = require('../middlewares/userMiddleware')
 const { requireWorkspaceMember, requireWorkspaceOwner} = require('../middlewares/permissions')
 const valid = require('../middlewares/validate')
-const { workspaceSchema } = require('../validations/workspaceValidation')
+const { workspaceSchema, addMemberSchema } = require('../validations/workspaceValidation')
 
 router.use(userMiddleware)
 
@@ -13,7 +13,7 @@ router.post('/',valid(workspaceSchema), createWorkspace)
 router.patch('/:workspaceId', requireWorkspaceMember ,requireWorkspaceOwner,valid(workspaceSchema), updateWorkspace)
 router.delete('/:workspaceId', requireWorkspaceMember ,requireWorkspaceOwner, deleteWorkspace)
 
-router.post('/:workspaceId/members',  requireWorkspaceMember, requireWorkspaceOwner, addMembers)
+router.post('/:workspaceId/members', requireWorkspaceMember, requireWorkspaceOwner, valid(addMemberSchema), addMembers)
 router.delete('/:workspaceId/members/:memberId',  requireWorkspaceMember, requireWorkspaceOwner, removeMembers)
 
 module.exports = router

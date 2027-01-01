@@ -133,3 +133,59 @@ describe('Workspace - Delete',  () =>{
     })
 
 })
+
+
+describe('Workspace - Add Member', () => {
+    let workspaceId
+    let memberToken
+
+    const addMember = (body, token = accessToken) =>
+        request(app)
+            .post(`/api/workspaces/${workspaceId}/members`)
+            .set('Authorization', `Bearer ${token}`)
+            .send(body)
+
+    beforeAll(async () => {
+        const workspace = await request(app)
+            .post('/api/workspaces')
+            .set('Authorization', `Bearer ${accessToken}`)
+            .send({ name: 'Members Workspace' })
+        workspaceId = workspace.body.data.workspace._id
+
+        const res = await request(app)
+            .post('/api/users/register')
+            .send({ username: 'member', email: 'member@test.com', password: '12345678' })
+        memberToken = res.body.data.accessToken
+    })
+
+    it.each([
+        ['$ne injection', { email: { $ne: null } }],
+        ['$regex injection', { email: { $regex: '^m' } }],
+        ['invalid email', { email: 'notanemail' }],
+        ['missing email', {}]
+    ])('should reject %s', async (_, body) => {
+        const res = await addMember(body)
+        expect(res.status).toBe(400)
+    })
+
+    it('should return 404 if user does not exist', async () => {
+        const res = await addMember({ email: 'nobody@test.com' })
+        expect(res.status).toBe(404)
+    })
+
+    it('should add member successfully', async () => {
+        const res = await addMember({ email: 'member@test.com' })
+        expect(res.status).toBe(200)
+        expect(res.body.data.workspace.members).toHaveLength(1)
+    })
+
+    it('should fail if already a member', async () => {
+        const res = await addMember({ email: 'member@test.com' })
+        expect(res.status).toBe(400)
+    })
+
+    it('should fail if not owner', async () => {
+        const res = await addMember({ email: 'member@test.com' }, memberToken)
+        expect(res.status).toBe(403)
+    })
+})

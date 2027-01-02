@@ -159,3 +159,19 @@ describe('Note - Pin', () => {
         expect(res.body.data.note.isPinned).toBe(isPinned)
     })
 })
+
+
+describe('Note - Content required', () => {
+    it.each([
+        ['missing content', { title: 'Only Title' }],
+        ['empty content', { title: 'Only Title', content: '' }],
+        ['blank content', { title: 'Only Title', content: '   ' }]
+    ])('should reject %s', async (_, body) => {
+        const res = await request(app)
+            .post(`/api/notes/${workspaceId}`)
+            .set('Authorization', `Bearer ${accessToken}`)
+            .send(body)
+        expect(res.status).toBe(400)
+        expect(res.body.message).toMatch(/Content/)
+    })
+})

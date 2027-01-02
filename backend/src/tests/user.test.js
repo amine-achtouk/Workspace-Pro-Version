@@ -86,3 +86,12 @@ describe('Auth - Empty body', () => {
         expect(res.status).toBe(400)
     })
 })
+
+
+describe('Auth - Logout', () => {
+    it('should clear the refresh cookie', async () => {
+        const res = await request(app).post('/api/users/logout')
+        expect(res.status).toBe(204)
+        expect(res.headers['set-cookie'][0]).toMatch(/refreshToken=;/)
+    })
+})

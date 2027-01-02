@@ -29,6 +29,15 @@ const loginUser = catchAsync(async (req, res) =>{
     res.status(200).json({ success: true, data: {accessToken}})
 })
 
+const logoutUser = (req, res) => {
+    res.clearCookie('refreshToken', {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax'
+    })
+    res.status(204).send()
+}
 
 
-module.exports = { refreshToken, registerUser, loginUser }
+
+module.exports = { refreshToken, registerUser, loginUser, logoutUser }

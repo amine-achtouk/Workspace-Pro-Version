@@ -1,4 +1,5 @@
 const workspaceRepository = require('../repositories/workspaceRepository')
+const noteRepository = require('../repositories/noteRepository')
 const userRepository = require('../repositories/userRepository')
 const AppError = require('../utils/AppError')
 
@@ -30,6 +31,7 @@ const updateWorkspace = async(workspaceId, updateData) =>{
 }
 
 const deleteWorkspace = async (workspaceId) =>{
+    await noteRepository.deleteNoteByWorkspace(workspaceId)
     return await workspaceRepository.deleteWorkspace(workspaceId)
 }
 

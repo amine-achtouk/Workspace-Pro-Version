@@ -189,3 +189,25 @@ describe('Workspace - Add Member', () => {
         expect(res.status).toBe(403)
     })
 })
+
+
+describe('Workspace - Delete removes notes', () => {
+    it('should delete notes of the workspace', async () => {
+        const auth = { Authorization: `Bearer ${accessToken}` }
+
+        const workspace = await request(app)
+            .post('/api/workspaces').set(auth)
+            .send({ name: 'With Notes' })
+        const workspaceId = workspace.body.data.workspace._id
+
+        await request(app)
+            .post(`/api/notes/${workspaceId}`).set(auth)
+            .send({ title: 'Orphan Note', content: 'Content' })
+
+        const res = await request(app).delete(`/api/workspaces/${workspaceId}`).set(auth)
+        expect(res.status).toBe(204)
+
+        const count = await mongoose.model('Note').countDocuments({ workspace: workspaceId })
+        expect(count).toBe(0)
+    })
+})

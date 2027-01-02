@@ -29,7 +29,7 @@ const ensureNotePermission = catchAsync(async ( req, res, next) =>{
     const workspace = req.workspace
 
     const note = await noteRepository.findNoteById(noteId)
-    if(!note) throw new AppError('Note not found', 403)
+    if(!note) throw new AppError('Note not found', 404)
 
     if(note.workspace.toString() !== workspace._id.toString()) throw new AppError('This note does not belong to the specified workspace', 400)
 

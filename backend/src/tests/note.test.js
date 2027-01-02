@@ -175,3 +175,25 @@ describe('Note - Content required', () => {
         expect(res.body.message).toMatch(/Content/)
     })
 })
+
+describe('Invalid and missing ids', () => {
+    const auth = () => ({ Authorization: `Bearer ${accessToken}` })
+
+    it('should return 400 for invalid workspace id', async () => {
+        const res = await request(app).get('/api/notes/abc').set(auth())
+        expect(res.status).toBe(400)
+    })
+
+    it('should return 400 for invalid note id', async () => {
+        const res = await request(app)
+            .delete(`/api/notes/${workspaceId}/notes/abc`).set(auth())
+        expect(res.status).toBe(400)
+    })
+
+    it('should return 404 if note does not exist', async () => {
+        const fakeId = new mongoose.Types.ObjectId()
+        const res = await request(app)
+            .delete(`/api/notes/${workspaceId}/notes/${fakeId}`).set(auth())
+        expect(res.status).toBe(404)
+    })
+})

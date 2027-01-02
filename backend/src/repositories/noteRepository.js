@@ -23,4 +23,8 @@ const deleteNote = (noteId) =>{
     return Note.findByIdAndDelete(noteId)
 }
 
-module.exports = { createNote, findNoteByWorkspace, findNoteById, updateNote, deleteNote}
+const deleteNoteByWorkspace = (workspaceId) => {
+    return Note.deleteMany({workspace: workspaceId})
+}
+
+module.exports = { createNote, findNoteByWorkspace, findNoteById, updateNote, deleteNote, deleteNoteByWorkspace}

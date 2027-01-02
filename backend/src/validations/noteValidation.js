@@ -6,10 +6,12 @@ const createNoteSchema = Joi.object({
         'string.min': 'Note title must be at least 3 characters',
         'any.required': 'Title is required'
     }),
-    content: Joi.string().trim().allow('').max(5000).messages({
-        'string.max': 'Content cannot exceed 5000 characters'
+    content: Joi.string().trim().max(5000).required().messages({
+        'string.empty': 'Content cannot be empty',
+        'string.max': 'Content cannot exceed 5000 characters',
+        'any.required': 'Content is required'
     }),
-});
+})
 
 const updateNoteSchema = Joi.object({
     title: Joi.string().trim().min(3).max(100),
